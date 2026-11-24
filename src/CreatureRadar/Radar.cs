@@ -30,6 +30,9 @@ internal sealed class Radar : MonoBehaviour
     private readonly List<TextMeshProUGUI> _rows = new();
 
     private Minimap _pinMap;
+
+    /// <summary>The markers this radar placed on the current map.</summary>
+    internal IEnumerable<Minimap.PinData> Pins => _pins.Values;
     private GameObject _root;
     private float _nextScan, _nextConfigCheck;
 

@@ -4,6 +4,7 @@ using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
+using HarmonyLib;
 using UnityEngine;
 
 namespace CreatureRadar;
@@ -28,13 +29,15 @@ public class Plugin : BaseUnityPlugin
     internal static ConfigEntry<bool> ShowOnMap;
     internal static ConfigEntry<int> ListSize;
     internal static ConfigEntry<int> FontSize;
+    internal static ConfigEntry<string> PinColor;
 
     /// <summary>Lower-cased names from <see cref="Creatures" />; empty means every creature.</summary>
     internal static readonly HashSet<string> Wanted = new();
 
     private static Plugin _instance;
     private static DateTime _configWrite;
-    private Radar _radar;
+    private Harmony _harmony;
+    internal static Radar Radar { get; private set; }
 
     private void Awake()
     {
@@ -63,16 +66,20 @@ public class Plugin : BaseUnityPlugin
                 new AcceptableValueRange<int>(0, 8)));
         FontSize = Config.Bind("Display", "FontSize", 18,
             new ConfigDescription("Font size of the on-screen list, in points.", new AcceptableValueRange<int>(10, 28)));
+        PinColor = Config.Bind("Display", "PinColor", "#FFD24A",
+            "Colour of the radar markers and their names on the minimap and the large map, as #RRGGBB. Your own pins stay white.");
 
         Creatures.SettingChanged += (_, _) => ParseWanted();
         ParseWanted();
         _configWrite = File.Exists(Config.ConfigFilePath) ? File.GetLastWriteTimeUtc(Config.ConfigFilePath) : default;
-        _radar = gameObject.AddComponent<Radar>();
+        Radar = gameObject.AddComponent<Radar>();
+        _harmony = Harmony.CreateAndPatchAll(typeof(MapColor), Guid);
     }
 
     private void OnDestroy()
     {
-        if (_radar != null) Destroy(_radar);
+        _harmony?.UnpatchSelf();
+        if (Radar != null) Destroy(Radar);
     }
 
     /// <summary>Picks up edits to the .cfg file while the game runs.</summary>
