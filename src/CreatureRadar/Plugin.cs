@@ -30,6 +30,8 @@ public class Plugin : BaseUnityPlugin
     internal static ConfigEntry<int> ListSize;
     internal static ConfigEntry<int> FontSize;
     internal static ConfigEntry<string> PinColor;
+    internal static ConfigEntry<string> FishColor;
+    internal static ConfigEntry<bool> IncludeFish;
 
     /// <summary>Lower-cased names from <see cref="Creatures" />; empty means every creature.</summary>
     internal static readonly HashSet<string> Wanted = new();
@@ -68,6 +70,10 @@ public class Plugin : BaseUnityPlugin
             new ConfigDescription("Font size of the on-screen list, in points.", new AcceptableValueRange<int>(10, 28)));
         PinColor = Config.Bind("Display", "PinColor", "#FFD24A",
             "Colour of the radar markers and their names on the minimap and the large map, as #RRGGBB. Your own pins stay white.");
+        FishColor = Config.Bind("Display", "FishColor", "#4AA8FF",
+            "Colour of the fish markers and their names on the minimap and the large map, as #RRGGBB.");
+        IncludeFish = Config.Bind("Filter", "IncludeFish", true,
+            "Also mark fish swimming nearby on the maps. They stay out of the on-screen list.");
 
         Creatures.SettingChanged += (_, _) => ParseWanted();
         ParseWanted();

@@ -26,6 +26,9 @@ internal sealed class Radar : MonoBehaviour
     private readonly List<Target> _targets = new();
     private readonly Dictionary<Character, Minimap.PinData> _pins = new();
     private readonly List<Character> _stale = new();
+    private readonly List<Fish> _fish = new();
+    private readonly Dictionary<Fish, Minimap.PinData> _fishPins = new();
+    private readonly List<Fish> _staleFish = new();
     private readonly List<Image> _arrows = new();
     private readonly List<TextMeshProUGUI> _rows = new();
 
@@ -33,6 +36,9 @@ internal sealed class Radar : MonoBehaviour
 
     /// <summary>The markers this radar placed on the current map.</summary>
     internal IEnumerable<Minimap.PinData> Pins => _pins.Values;
+
+    /// <summary>The fish markers this radar placed on the current map.</summary>
+    internal IEnumerable<Minimap.PinData> FishPins => _fishPins.Values;
     private GameObject _root;
     private float _nextScan, _nextConfigCheck;
 
@@ -80,6 +86,9 @@ internal sealed class Radar : MonoBehaviour
         foreach (var pair in _pins)
             if (pair.Key != null)
                 pair.Value.m_pos = pair.Key.transform.position;
+        foreach (var pair in _fishPins)
+            if (pair.Key != null)
+                pair.Value.m_pos = pair.Key.transform.position;
         DrawList();
     }
 
@@ -113,7 +122,30 @@ internal sealed class Radar : MonoBehaviour
         }
 
         _targets.Sort(ByPriority);
+        ScanFish(origin, range);
     }
+
+    /// <summary>Fish are items, not characters: the game keeps the loaded ones in Fish.Instances. Map markers only.</summary>
+    private void ScanFish(Vector3 origin, float range)
+    {
+        _fish.Clear();
+        if (!Plugin.IncludeFish.Value) return;
+        foreach (var updater in Fish.Instances)
+        {
+            if (updater is not Fish fish || fish == null || fish.IsOutOfWater()) continue;
+            if (FishStars(fish) < Plugin.MinStars.Value) continue;
+            if (Vector3.Distance(fish.transform.position, origin) > range) continue;
+            if (Plugin.Wanted.Count > 0 &&
+                !Plugin.Wanted.Contains(Utils.GetPrefabName(fish.gameObject).ToLowerInvariant()) &&
+                !Plugin.Wanted.Contains(Localization.instance.Localize(fish.GetHoverName()).ToLowerInvariant()))
+                continue;
+            _fish.Add(fish);
+        }
+    }
+
+    /// <summary>A fish's stars are its item quality minus one.</summary>
+    private static int FishStars(Fish fish) =>
+        fish.TryGetComponent<ItemDrop>(out var item) ? Mathf.Max(0, item.m_itemData.m_quality - 1) : 0;
 
     /// <summary>No damage type hurts it, such as the shadow people: scenery, nothing to hunt.</summary>
     private static bool Undamageable(HitData.DamageModifiers m)
@@ -143,6 +175,7 @@ internal sealed class Radar : MonoBehaviour
         if (_pinMap != map)
         {
             _pins.Clear();
+            _fishPins.Clear();
             _pinMap = map;
         }
 
@@ -168,14 +201,37 @@ internal sealed class Radar : MonoBehaviour
             var label = target.Name + Stars(target.Character);
             _pins[target.Character] = map.AddPin(target.Character.transform.position, PinType, label, false, false);
         }
+
+        _staleFish.Clear();
+        foreach (var fish in _fishPins.Keys)
+            if (fish == null || !_fish.Contains(fish))
+                _staleFish.Add(fish);
+        foreach (var fish in _staleFish)
+        {
+            map.RemovePin(_fishPins[fish]);
+            _fishPins.Remove(fish);
+        }
+
+        foreach (var fish in _fish)
+        {
+            if (_fishPins.ContainsKey(fish)) continue;
+            var stars = FishStars(fish);
+            var label = Localization.instance.Localize(fish.GetHoverName()) + (stars > 0 ? " " + new string('*', stars) : "");
+            _fishPins[fish] = map.AddPin(fish.transform.position, PinType, label, false, false);
+        }
     }
 
     private void ClearPins()
     {
         if (_pinMap != null && _pinMap == Minimap.instance)
+        {
             foreach (var pin in _pins.Values)
                 _pinMap.RemovePin(pin);
+            foreach (var pin in _fishPins.Values)
+                _pinMap.RemovePin(pin);
+        }
         _pins.Clear();
+        _fishPins.Clear();
     }
 
     private void DrawList()
