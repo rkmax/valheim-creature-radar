@@ -63,7 +63,9 @@ internal sealed class Radar : MonoBehaviour
         {
             Plugin.Enabled.Value = !Plugin.Enabled.Value;
             Player.m_localPlayer.Message(MessageHud.MessageType.TopLeft,
-                Plugin.Enabled.Value ? "Creature radar on" : "Creature radar off");
+                Plugin.Enabled.Value
+                    ? Text.T("Creature radar on", "Radar de criaturas activado")
+                    : Text.T("Creature radar off", "Radar de criaturas desactivado"));
             _nextScan = 0f;
         }
 
@@ -256,7 +258,7 @@ internal sealed class Radar : MonoBehaviour
             var text = Row(0, out var arrow);
             arrow.gameObject.SetActive(false);
             text.fontSize = size;
-            text.text = $"<color={Dim}>No creatures within {Plugin.Range.Value:0} m</color>";
+            text.text = $"<color={Dim}>{Text.T("No creatures within", "Sin criaturas a menos de")} {Plugin.Range.Value:0} m</color>";
             text.gameObject.SetActive(true);
             shown = 1;
         }
@@ -277,7 +279,7 @@ internal sealed class Radar : MonoBehaviour
             text.fontSize = size;
             text.rectTransform.anchoredPosition = new Vector2(0f, -shown * size * 1.5f);
             var name = target.Character.IsBoss() ? $"<color={Boss}>{target.Name}</color>" : target.Name;
-            var vertical = Mathf.Abs(height) >= 8f ? $"  <color={Dim}>{(height > 0 ? "above" : "below")} {Mathf.Abs(height):0} m</color>" : "";
+            var vertical = Mathf.Abs(height) >= 8f ? $"  <color={Dim}>{(height > 0 ? Text.T("above", "arriba") : Text.T("below", "abajo"))} {Mathf.Abs(height):0} m</color>" : "";
             text.text = $"{name}{Stars(target.Character)}  {Vector3.Distance(position, origin):0} m{vertical}";
             text.gameObject.SetActive(true);
             shown++;
