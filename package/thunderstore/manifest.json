@@ -1,0 +1,9 @@
+{
+  "name": "CreatureRadar",
+  "version_number": "0.1.0",
+  "website_url": "https://github.com/rkmax/valheim-creature-radar",
+  "description": "See the creatures around you on the minimap and the big map, and a short list of the closest ones on screen. Handy to find that Lox herd, a 2-star wolf or a serpent.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2351"
+  ]
+}
