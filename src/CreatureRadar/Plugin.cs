@@ -14,7 +14,7 @@ public class Plugin : BaseUnityPlugin
 {
     public const string Guid = "rkmax.CreatureRadar";
     public const string Name = "CreatureRadar";
-    public const string Version = "0.1.0";
+    public const string Version = "1.0.0";
 
     internal static ManualLogSource Log;
 

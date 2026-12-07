@@ -22,7 +22,12 @@ See the creatures around you on the minimap and the big map, and a short list of
 
 ## Install
 
-Only you need it, nothing on the server. Needs [BepInExPack Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/). Put `CreatureRadar.dll` in `BepInEx/plugins`.
+Only you need it, nothing on the server. Needs [BepInExPack Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/).
+
+Download `CreatureRadar-<version>.zip` from [Releases](../../releases), then:
+
+- **r2modman / Thunderstore Mod Manager:** Settings > Import local mod, pick the zip.
+- **Manual:** copy `plugins/CreatureRadar.dll` from the zip into `BepInEx/plugins` of your Valheim folder.
 
 ## Build
 
