@@ -1,11 +1,35 @@
 # CreatureRadar
 
-A Valheim BepInEx mod. Marks the creatures around you on the minimap and the large map, and lists the nearest ones on screen. The markers are never saved to your map.
+See the creatures around you on the minimap and the big map, and a short list of the closest ones on screen. Handy to find that Lox herd, a 2-star wolf or a serpent.
 
-F9 turns it on and off. Pick what to track (creature names, minimum stars, tamed, summoned, fish) in `BepInEx/config/rkmax.CreatureRadar.cfg`.
+## How it works
 
-Client only, nothing to install on the server.
+- `F9` turns the radar on and off.
+- Creatures get a yellow marker on the minimap and the big map, fish a blue one. The markers are temporary: they never go into your saved map, and your own pins stay as they are.
+- The list on screen shows the 3 closest creatures. Fish only go on the maps.
+- By default it tracks every creature except tamed and summoned ones. Bosses always show.
+- It only sees creatures the game has loaded near you, so going past the default 200 m finds nothing more.
+
+## Settings
+
+`BepInEx/config/rkmax.CreatureRadar.cfg`:
+
+- `Creatures`: only track these, comma separated (`Troll, Lox, Fenring, Serpent`). Empty tracks all.
+- `MinStars` (0): only creatures with at least this many stars.
+- `IncludeTamed`, `IncludeSummoned`, `IncludeFish`: add or drop those.
+- `ListSize` (3): how many creatures the list shows, `0` hides it.
+- `PinColor`, `FishColor`: marker colours.
+
+## Install
+
+Only you need it, nothing on the server. Needs [BepInExPack Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/). Put `CreatureRadar.dll` in `BepInEx/plugins`.
+
+## Build
+
+```sh
+dotnet build src/CreatureRadar -c Release -p:Deploy=true   # close the game first
+```
 
 ## Credits
 
-Original mod. Written from scratch against Valheim's own code; not based on or inspired by another mod.
+Original mod: made from scratch, not based on or inspired by any other mod.
